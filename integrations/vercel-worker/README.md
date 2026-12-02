@@ -104,3 +104,28 @@ was found. Repeat this list after any Worker change:
   for that token and the integration must be removed manually.
 - Restart the app while a deployment runs; the deployment must not notify for work that finished
   while it was closed.
+
+## Short-lived token migration
+
+For new connections the Worker stores Vercel's `installation_id`, not the token
+returned by the callback. It obtains and caches short-lived tokens per device
+session, refreshing them near expiry. No new Worker secrets, Durable Object
+schema migration, or desktop protocol change are required.
+
+Existing sessions stored only a token and team ID. The team ID (including an
+empty personal-account ID) does not identify the installation. Do not guess a
+mapping or broaden scopes to try to find it. These sessions keep using their
+existing credentials during transition. Without a verified mapping from Vercel,
+connect the account again from Agent Notch while the old tokens still work.
+If the existing token is rejected, the desktop app uses its existing reconnect
+flow. Disconnect still clears the local session and attempts to revoke a held
+token; to remove the installation itself, use Vercel's integration settings.
+
+Before [irreversibly expiring legacy tokens](https://vercel.com/docs/integrations/create-integration/short-lived-access-tokens#cutover-checklist):
+
+- Smoke-test new personal and team connections, deployment polling, and disconnect
+  using a test installation and the real Worker.
+- Verify an older session before and after reconnecting. Confirm that polling
+  still works after the short-lived token's initial expiry.
+- Check **Access Tokens → Migration Readiness** in Vercel. Verify infrequent
+  callers too, and do not proceed while important legacy connections remain.
