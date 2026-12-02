@@ -12,3 +12,16 @@ jobs:
       - run: python3 scripts/check-strings.py
       - run: swift build -c release
       - run: bash -n bridge/agent-notch-hook scripts/*.sh
+  worker:
+    name: Vercel Worker tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test integrations/vercel-worker/index.test.mjs
